@@ -190,6 +190,14 @@ class Custody(Base):
         self.assertEqual(cli.folder_name("../../etc/SIR-12"), "etcSIR-12")
 
 
+class Safety(Base):
+    def test_paused_and_locked_down(self):
+        Path("PAUSED").write_text("")
+        with self.assertRaisesRegex(SystemExit, "paused"):
+            cli.main(["demo"])
+        self.assertIn("default-src 'none'", report.page("X", self.run_on(okta(0, "user.session.start")), []))
+
+
 class Lists(Base):
     def test_addresses_are_matched_here_and_failures_are_named(self):
         def download(url):

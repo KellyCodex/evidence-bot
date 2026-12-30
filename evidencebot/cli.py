@@ -6,7 +6,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from . import analysis, custody, demo, feeds, readers, report
+from . import analysis, custody, demo, feeds, readers, report, safety
 
 CASES = Path("cases")
 
@@ -81,4 +81,6 @@ def main(argv=None):
     r.add_argument("--by", required=True, help="your name, for the custody record")
     r.set_defaults(go=lambda a: check(folder_name(a.name), a.by, a.offline, not a.quiet))
     a = p.parse_args(argv)
+    if safety.paused():
+        sys.exit("Evidence Bot is paused. Resume it from Master of Puppets, or delete the PAUSED file.")
     a.go(a)
