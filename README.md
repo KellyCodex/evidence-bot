@@ -63,6 +63,16 @@ Every finding also says what innocent thing could explain it and how to check. T
 
 If the report finds a suspicious sign-in, it checks the addresses against free lists of known-bad ones from the Tor Project, Feodo Tracker and Spamhaus. The lists are downloaded and compared on your computer. Use `--offline` to skip this.
 
+## Security built in
+
+Logs can contain text an attacker wrote, so the bot treats every one as hostile:
+
+- The report can't run anything hidden in a log, or load or send anything over the internet.
+- Text that Excel would run as a formula is made harmless in `timeline.csv`.
+- Evidence is only opened for reading, and files over 1 GB unpacked are refused.
+- It has no keys, no AI and no packages to poison. GitHub Actions are locked to exact versions.
+- A file named `PAUSED` in this folder stops it.
+
 ## Limits
 
 - It covers Okta and AWS only. It doesn't read laptops, email, Microsoft 365 or other apps, and it doesn't do disk or memory forensics.

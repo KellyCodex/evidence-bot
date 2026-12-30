@@ -5,6 +5,7 @@ import html
 import json
 
 from .analysis import clock
+from .safety import CSP
 
 VERDICT = {
     "strong": ("Strong signs of a break-in", "A suspicious sign-in was followed by actions that fit an attack."),
@@ -99,7 +100,7 @@ def page(name, r, log):
     custody = "No file has changed since it was added." if not r["problems"] else "Something changed. See what we can't tell."
     span = f"{clock(r['events'][0]['t'])} to {clock(r['events'][-1]['t'])}" if r["events"] else "none"
     li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">{CSP}<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>Evidence report: {e(name)}</title><style>{CSS}</style></head><body><main>"
             f'<header class="{r["verdict"]}"><p>Evidence report: {e(name)}</p><h1>{title}</h1><p>{sub}</p><p class="not">{NOT_A_BREACH}</p></header>'
             f'<div class="bar"><span>{plural(len(r["events"]), "event")} checked, {e(span)}. All times are UTC.</span>'
