@@ -121,6 +121,8 @@ def unknowns(events, files, trail, problems):
 
 def next_steps(found, trail, events, opened):
     """What to do, in order. Keep the evidence before closing anything."""
+    if not events:
+        return ["Check that these are Okta or CloudTrail exports, and that they open on this computer. Then run the case again."]
     out = []
     if trail["events"]:
         out.append("Save a copy of these logs, and export anything newer, before you change accounts. Some fixes erase evidence.")

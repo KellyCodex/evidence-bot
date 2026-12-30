@@ -139,12 +139,20 @@ def cloudtrail(r):
                       "region": r.get("awsRegion"), "service": str(r.get("eventSource") or "")}}
 
 
+def limited(fh):
+    """Reads in small pieces. Asking for the whole limit at once can use that much memory for a tiny file."""
+    raw = bytearray()
+    while piece := fh.read(1 << 20):
+        raw += piece
+        if len(raw) > MAX_BYTES:
+            raise ValueError("it's larger than 1 GB")
+    return bytes(raw)
+
+
 def text_of(path):
     opener = gzip.open if path.suffix.lower() == ".gz" else open
     with opener(path, "rb") as fh:
-        raw = fh.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES:
-        raise ValueError("it's larger than 1 GB")
+        raw = limited(fh)
     return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
 
 

@@ -141,6 +141,19 @@ class Reading(Base):
         for part in ("broken.json", "notes.txt", "1 row couldn't be read"):
             self.assertIn(part, str(r["unknown"]))
 
+    def test_small_files_do_not_reserve_a_gigabyte(self):
+        class File:
+            sizes, data = [], [b"abc", b""]
+
+            def read(self, size):
+                self.sizes.append(size)
+                return self.data.pop(0)
+        self.assertEqual(readers.limited(File()), b"abc")
+        self.assertLessEqual(max(File.sizes), 1 << 20)
+        with mock.patch.object(readers, "MAX_BYTES", 2), self.assertRaisesRegex(ValueError, "larger"):
+            File.data = [b"abc", b""]
+            readers.limited(File())
+
     def test_times(self):
         for text in ("2026-12-01T12:00:00Z", "2026-12-01T12:00:00.1234567Z", "2026-12-01T06:00:00-06:00", "2026-12-01 12:00:00", "2026-12-01T12:00:00.1Z"):
             self.assertEqual(readers.when(text).replace(microsecond=0), T)
