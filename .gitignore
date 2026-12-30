@@ -1,0 +1,5 @@
+# Evidence never belongs in the repo
+cases/
+.evidencebot/
+
+__pycache__/
