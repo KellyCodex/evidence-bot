@@ -17,3 +17,29 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -v
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build demo
+      - name: The demo finds the break-in
+        run: |
+          docker compose up demo
+          docker compose cp demo:/app/cases/Demo/report ./report
+          ls -l report && test -s report/timeline.csv && grep -q "T1" report/findings.json
+      - name: It has no network
+        run: |
+          docker compose run --rm --entrypoint python demo -c "
+          import socket
+          try: socket.create_connection(('1.1.1.1', 443), 5)
+          except OSError as e: print('Blocked:', e)
+          else: raise SystemExit('It reached the internet')"
+      - name: A case works, and its logs can't be changed
+        run: |
+          mkdir cases && docker compose cp demo:/app/cases/Demo cases/TEST-1 && rm -rf cases/TEST-1/report cases/TEST-1/custody.jsonl
+          export CASE=TEST-1 BY="GitHub test" RUN_AS="$(id -u):$(id -g)"
+          docker compose run --rm case
+          test -s cases/TEST-1/report/report.html && grep "GitHub test" cases/TEST-1/custody.jsonl | head -2
+          docker compose run --rm --entrypoint sh case -c '! touch cases/TEST-1/evidence/new && for f in cases/TEST-1/evidence/*; do ! sh -c "echo x >> $f" || exit 1; done'
