@@ -1,5 +1,7 @@
 # Evidence Bot
 
+[![Tests](https://github.com/KellyCodex/evidence-bot/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/KellyCodex/evidence-bot/actions/workflows/tests.yml)
+
 You have the logs. Did anyone get in?
 
 Evidence Bot reads Okta and AWS CloudTrail exports, puts them on one timeline, and writes a one-page finding: what points to a break-in, what the logs can't tell you, and what to do next.
