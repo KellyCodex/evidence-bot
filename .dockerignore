@@ -1,0 +1,4 @@
+# Nothing goes in the image unless it's listed here, so evidence can't.
+*
+!evidencebot
+**/__pycache__

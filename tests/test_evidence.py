@@ -64,6 +64,7 @@ class Demo(Base):
             cli.main(["--offline", "--quiet", "demo"])
         for name in ("report.html", "summary.txt", "timeline.csv", "findings.json"):
             self.assertTrue(Path("cases/Demo/report", name).exists())
+        self.assertIn("ran offline", Path("cases/Demo/report/report.html").read_text(encoding="utf-8"), "a skipped check is reported")
 
 
 class Rules(Base):

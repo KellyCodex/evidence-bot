@@ -41,6 +41,27 @@ Each case gets its own folder in `cases`:
 | `report/findings.json` | The findings, for other tools |
 | `custody.jsonl` | Who added each file, when, and its SHA-256 |
 
+### In Docker
+
+The container has no network and no admin rights, and it can read the original logs but not change them.
+
+```
+docker compose up --build demo
+docker compose cp demo:/app/cases/Demo/report ./demo-report
+```
+
+For a real case, put the logs in `cases/SIR-12/evidence`, then:
+
+```
+# Windows PowerShell
+$env:CASE="SIR-12"; $env:BY="Your name"; docker compose run --rm --build case
+
+# Mac or Linux
+CASE=SIR-12 BY="Your name" RUN_AS="$(id -u):$(id -g)" docker compose run --rm --build case
+```
+
+The report lands in `cases/SIR-12/report`. With no network, it can't check the attacker's addresses against known-bad lists, and the report says so.
+
 ## What it looks for
 
 | Sign | Threshold | ATT&CK |

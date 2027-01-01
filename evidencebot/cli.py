@@ -17,6 +17,8 @@ def folder_name(text):
 
 
 def check(name, by, offline=False, show=True):
+    if not name or not by.strip():
+        sys.exit("A case name and your name are both needed.")
     case = CASES / name
     if not (case / "evidence").is_dir():
         sys.exit(f"There's no case called {name}. Its logs should be in {case / 'evidence'}.")
@@ -27,7 +29,9 @@ def check(name, by, offline=False, show=True):
     print("Reading the logs...")
     events, files = readers.read(case / "evidence")
     r = analysis.run(events, files, problems)
-    if r["trail"]["ips"] and not offline:
+    if r["trail"]["ips"] and offline:
+        r["unknown"].append("The attacker's addresses weren't checked against known-bad lists, because this ran offline.")
+    elif r["trail"]["ips"]:
         r["lists"], failed = feeds.check(r["trail"]["ips"])
         if failed:
             r["unknown"].append(f"These address lists couldn't be reached: {', '.join(failed)}.")
