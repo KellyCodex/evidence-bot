@@ -106,7 +106,7 @@ Logs can contain text an attacker wrote, so the bot treats every one as hostile:
 - Custody starts when a file is added here. It can't show what happened to a file before that, and the record is only as safe as the computer it's on. For a legal case, keep the originals somewhere write-protected and follow counsel's process.
 - It's a prototype that has been tested on made-up logs, not a real incident.
 
-Nothing is deleted automatically. Decide how long to keep it, and check with legal before you delete anything from a real incident
+Nothing is deleted automatically. Decide how long to keep it, and check with legal before you delete anything from a real incident.
 
 ## Development
 
